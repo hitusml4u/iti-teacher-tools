@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITI Auto Lesson & Demo Plan Generator | NCVT / DGT Format</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        [contenteditable="true"]:hover {
+            outline: 1px dashed #0284c7;
+            background-color: rgba(2, 132, 199, 0.03);
+        }
+        [contenteditable="true"]:focus {
+            outline: 2px solid #0284c7;
+            background-color: #ffffff;
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0 !important;
+                padding: 15px !important;
+                background: white !important;
+            }
+            .no-print { display: none !important; }
+            table { page-break-inside: auto; }
+            tr { page-break-inside: avoid; page-break-after: auto; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased">
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <div class="min-h-screen flex flex-col lg:flex-row">
+        <!-- Sidebar -->
+        <aside class="w-full lg:w-72 bg-slate-900 text-white flex flex-col shrink-0 shadow-xl z-20 no-print">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between lg:justify-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+                    <i class="fa-solid fa-chalkboard-user text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm tracking-tight leading-tight text-white">ITI PLAN GENERATOR</h1>
+                    <p class="text-[11px] font-mono text-sky-400 uppercase tracking-wider">DGT / NCVT Format</p>
+                </div>
+                <button onclick="toggleMobileNav()" class="lg:hidden p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <nav id="sidebar-nav" class="hidden lg:flex flex-col flex-1 p-4 space-y-6">
+                <div>
+                    <p class="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Instructor Planning</p>
+                    <div class="space-y-1">
+                        <button onclick="switchTab('planner')" id="nav-planner" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-sky-600 text-white shadow-md shadow-sky-950/50">
+                            <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i>
+                            <span>Lesson & Demo Generator</span>
+                        </button>
+                        <button onclick="switchTab('savedplans')" id="nav-savedplans" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                            <i class="fa-solid fa-folder-open w-5 text-center"></i>
+                            <span>Saved Plans Archive</span>
+                            <span id="saved-plans-badge" class="ml-auto bg-slate-800 text-sky-400 text-xs font-mono px-2 py-0.5 rounded-full">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Institute Profile Box -->
+                <div class="mt-auto pt-4 border-t border-slate-800">
+                    <div class="bg-slate-800/70 rounded-xl p-3.5 border border-slate-700/60">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-300"><i class="fa-solid fa-building-columns text-amber-400 mr-1.5"></i>Institute Profile</span>
+                            <button onclick="openSettingsModal()" class="text-xs text-sky-400 hover:text-sky-300 font-medium">Edit</button>
+                        </div>
+                        <p id="sidebar-iti-name" class="text-xs font-bold text-white truncate">State of the Art Govt. ITI Sunni</p>
+                        <p id="sidebar-instructor-name" class="text-[11px] text-slate-400 truncate mt-0.5">Instructor: R. K. Sharma (TO)</p>
+                        <button onclick="openTradesModal()" class="mt-3 w-full py-1.5 px-2 bg-slate-700/80 hover:bg-sky-900/60 text-slate-200 rounded-lg text-[11px] font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-sliders"></i> Manage Trades
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <header class="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4 no-print">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 uppercase tracking-wide">NCVT / DGT Standard</span>
+                        <span class="text-xs text-slate-500 font-mono">Auto-Generator</span>
+                    </div>
+                    <h2 id="header-page-title" class="text-xl font-bold text-slate-900 mt-1">Lesson & Demonstration Plan Generator</h2>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl">
+                    <i class="fa-solid fa-file-word text-blue-600"></i>
+                    <span>Export to <strong>Word (.doc)</strong> & <strong>PDF</strong></span>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+                <!-- TAB 1: PLAN GENERATOR -->
+                <section id="view-planner" class="space-y-6 max-w-6xl mx-auto">
+                    <!-- Input Form Card -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 no-print">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Generate Plan by Topic</h3>
+                                <p class="text-xs text-slate-500">Enter any topic or pick a syllabus preset to build the exact 4-step DGT/NCVT format</p>
+                            </div>
+                            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                                <button type="button" id="btn-type-lesson" onclick="setPlanType('lesson')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-sky-600 text-white shadow-sm">
+                                    <i class="fa-solid fa-book-open mr-1.5"></i>Lesson Plan (Theory)
+                                </button>
+                                <button type="button" id="btn-type-demo" onclick="setPlanType('demo')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+                                    <i class="fa-solid fa-screwdriver-wrench mr-1.5"></i>Demonstration Plan (Practical)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="block text-xs font-bold text-slate-700">Trade (CTS)</label>
+                                    <button type="button" onclick="openTradesModal()" class="text-[11px] font-bold text-sky-600 hover:underline">+ Add/Del</button>
+                                </div>
+                                <select id="plan-trade" onchange="populateTopicPresets()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Quick Syllabus Preset</label>
+                                <select id="plan-preset" onchange="applyTopicPreset()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+                            </div>
+                            <div>
+                                <label id="label-plan-no" class="block text-xs font-bold text-slate-700 mb-1.5">Lesson No (Ref Syllabus)</label>
+                                <input type="text" id="plan-no" value="LP-14 (Week 12)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Module / Unit</label>
+                                <input type="text" id="plan-unit" value="Module 4: Computer Networking" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Time Required</label>
+                                <input type="text" id="plan-duration" value="45 Mins (1 Period)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex flex-col sm:flex-row gap-3">
+                            <div class="flex-1">
+                                <label id="label-plan-topic" class="block text-xs font-bold text-slate-700 mb-1.5">Lesson Heading / Title</label>
+                                <input type="text" id="plan-topic" value="Crimping of RJ-45 Patch Cord & LAN Cable Standards (T568A/T568B)" placeholder="Enter any topic or practical skill..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            </div>
+                            <div class="flex items-end">
+                                <button onclick="generateInstructionalPlan()" class="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white font-bold text-sm rounded-xl shadow-md shadow-sky-600/20 flex items-center justify-center gap-2 transition-all">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>Auto-Generate Plan</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Document Action Bar -->
+                    <div class="bg-slate-900 text-white p-3.5 rounded-2xl shadow-md flex flex-wrap items-center justify-between gap-3 no-print">
+                        <div class="flex items-center gap-2.5 px-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span class="text-xs font-medium text-slate-300">Click any text inside the sheet to <strong class="text-white">edit inline</strong>.</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="addPresentationRow()" class="px-3 py-2 bg-sky-700 hover:bg-sky-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-plus"></i><span>Add Table Row</span>
+                            </button>
+                            <button onclick="saveCurrentPlanToArchive()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-bookmark"></i><span>Save to Archive</span>
+                            </button>
+                            <button onclick="exportPlanToWord()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
+                                <i class="fa-solid fa-file-word"></i><span>Download Word (.doc)</span>
+                            </button>
+                            <button onclick="printDocument('plan-document-wrapper')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
+                                <i class="fa-solid fa-file-pdf"></i><span>Print / Save as PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Generated Plan Sheet -->
+                    <div id="plan-document-wrapper" class="bg-white p-6 sm:p-10 rounded-2xl shadow-md border border-slate-300 text-slate-900"></div>
+                </section>
+
+                <!-- TAB 2: SAVED PLANS ARCHIVE -->
+                <section id="view-savedplans" class="hidden space-y-6 max-w-6xl mx-auto">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Saved Lesson & Demonstration Plans</h3>
+                            <p class="text-xs text-slate-500">Re-open any saved plan for inline editing, PDF printing, or Word export</p>
+                        </div>
+                        <button onclick="switchTab('planner')" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl">
+                            + Create New Plan
+                        </button>
+                    </div>
+                    <div id="saved-plans-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: MANAGE TRADES -->
+    <div id="trades-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base"><i class="fa-solid fa-sliders text-sky-400 mr-2"></i>Manage ITI Trades</h3>
+                <button onclick="closeTradesModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 space-y-5 max-h-[85vh] overflow-y-auto">
+                <form onsubmit="addNewTrade(event)" class="bg-sky-50/70 p-4 rounded-xl border border-sky-200 space-y-3">
+                    <p class="text-xs font-bold uppercase text-sky-900">Add New Trade</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Trade Name *</label>
+                            <input type="text" id="new-trade-name" required placeholder="e.g., Electronics Mechanic" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Duration</label>
+                            <select id="new-trade-duration" class="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium">
+                                <option value="2 Years">2 Years</option>
+                                <option value="1 Year">1 Year</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg shadow-sm">
+                            <i class="fa-solid fa-plus mr-1"></i> Add Trade
+                        </button>
+                    </div>
+                </form>
+                <div>
+                    <p class="text-xs font-bold uppercase text-slate-500 mb-2">Active Trades</p>
+                    <div id="trades-list-container" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden"></div>
+                </div>
+                <div class="flex justify-end pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeTradesModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: INSTITUTE SETTINGS -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">Institute & Instructor Profile</h3>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveSettingsForm(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ITI Institute Name</label>
+                    <input type="text" id="set-iti-name" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Instructor Name & Designation</label>
+                    <input type="text" id="set-instructor" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white">Save Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="print-area" class="hidden"></div>
+
+    <script>
+        const DEFAULT_SETTINGS = {
+            itiName: "STATE OF THE ART GOVT. ITI SUNNI (SHIMLA, HP)",
+            instructorName: "R. K. Sharma (Training Officer)"
+        };
+
+        const DEFAULT_TRADES = [
+            { name: "ICTSM", duration: "2 Years" },
+            { name: "Electrician", duration: "2 Years" },
+            { name: "COPA", duration: "1 Year" },
+            { name: "Fitter", duration: "2 Years" }
+        ];
+
+        const SYLLABUS_PRESETS = {
+            ICTSM: [
+                {
+                    lessonNo: "LP-14 (Week 12)",
+                    demoNo: "DP-14 (Week 12)",
+                    unit: "Module 4: Computer Networking",
+                    topic: "Crimping of RJ-45 Patch Cord & LAN Cable Standards (T568A/T568B)",
+                    lessonTime: "45 Mins (1 Period)",
+                    demoTime: "2 Hours (Practical)",
+                    lessonObjectives: [
+                        "Identify the internal color-coded twisted pairs of Cat-5e / Cat-6 UTP network cables.",
+                        "Compare T568A and T568B pinout standards for Straight-Through and Crossover patch cords.",
+                        "Explain the step-by-step RJ-45 crimping procedure and LED continuity verification method."
+                    ],
+                    aids: "Whiteboard (WB), Colored Markers, Duster, Pointer, LCD Projector, T568A/T568B Color Code Chart, Sample Cat-6 UTP Cable, Transparent RJ-45 Plugs, Modular Crimping Tool.",
+                    lessonReview: "Ask trainees how desktop workstations in the computer lab communicate with the central Ethernet switch and router, recalling guided transmission media.",
+                    lessonMotivation: "Display a faulty, loose RJ-45 patch cord causing intermittent network drops and explain that 70% of LAN physical-layer faults stem from improper cable termination.",
+                    presentation: [
+                        { topic: "1. Construction of UTP Network Cable", info: "Unshielded Twisted Pair (UTP) Cat-6 cable consists of 4 twisted copper pairs (8 color-coded conductors) enclosed in a PVC jacket. Twisting cancels Electromagnetic Interference (EMI) and crosstalk.", hint: "Show cross-section diagram on chart; highlight Pair 1 (Blue), Pair 2 (Orange), Pair 3 (Green), Pair 4 (Brown)." },
+                        { topic: "2. EIA/TIA T568A & T568B Wiring Standards", info: "T568B pin sequence (Pin 1 to 8): White-Orange, Orange, White-Green, Blue, White-Blue, Green, White-Brown, Brown. Straight-through uses T568B on both ends; Crossover uses T568A on one end and T568B on the other.", hint: "Write color sequence vertically on WB; circle Pins 1, 2, 3, and 6." },
+                        { topic: "3. Crimping & Continuity Testing Principles", info: "Outer jacket must be stripped ~25mm without nicking inner insulation. Untwist length must not exceed 13mm. Jacket must sit inside RJ-45 strain-relief latch before crimping. LAN tester verifies 1-to-1 pin continuity.", hint: "Demonstrate side-view inspection of copper tips inside RJ-45 plug." }
+                    ],
+                    lessonApplication: "Ask developing and probing questions: (1) Why are copper wire pairs twisted inside a UTP cable? (2) If Pin 3 is open on a straight-through cable, what fault appears on the LAN tester? (3) Which cable standard links two switches without auto-MDIX?",
+                    lessonSummary: "Recapitulated UTP cable construction, T568A vs T568B color coding, 13mm untwist limit, RJ-45 crimping rules, and LAN cable tester diagnostics.",
+                    lessonAssignment: "Objective: (1) State the pin numbers used for data transmission in 100BASE-TX Ethernet. Subjective: (2) Draw neat color-coded pinout diagrams of T568A and T568B standards.",
+                    lessonReference: "NIMI Trade Theory – ICTSM (1st Year), Module 4: Computer Networking, NIMI Chennai.",
+                    nextLesson: "LP-15: IPv4 Addressing Classes, Subnet Masking & Default Gateway Configuration.",
+                    demoObjectives: [
+                        "Strip the outer PVC jacket of a Cat-6 UTP cable cleanly without damaging inner conductor insulation.",
+                        "Arrange and align the 8 color-coded wires accurately according to the EIA/TIA T568B wiring standard.",
+                        "Crimp the RJ-45 (8P8C) connector securely onto both ends of the patch cord with proper jacket strain relief.",
+                        "Verify 1-to-1 pin continuity and zero short/open faults using a Digital LAN Cable Tester."
+                    ],
+                    toolsAndMaterials: "Tools & Equipment: Modular RJ-45 Crimping Tool, UTP Cable Stripper/Cutter, Digital LAN Cable Tester (Master & Remote). Raw Materials: Cat-6 UTP Cable (1.5m), RJ-45 (8P8C) Connectors (4 Nos), PVC Boots (2 Nos).",
+                    demoReview: "Recall the T568B 8-pin color code sequence and the difference between straight-through and crossover patch cords.",
+                    demoMotivation: "Explain that every enterprise LAN, CCTV setup, and server rack relies on technician-crimped patch cords, making zero-defect crimping an essential job-ready skill.",
+                    demoSteps: [
+                        { procedure: "1. Strip Outer PVC Jacket", infoSafety: "Slide PVC boot onto cable first. Insert Cat-6 cable 25mm into stripper notch, rotate once gently, and remove outer jacket. Safety: Keep fingers clear of cutting blade; do not nick inner wire insulation.", hint: "Show stripped cable end with intact inner insulation." },
+                        { procedure: "2. Untwist & Align Wires (T568B)", infoSafety: "Untwist the 4 pairs and straighten conductors side-by-side in T568B order: WO, O, WG, B, WB, G, WBr, Br. Safety: Keep untwisted length under 13mm.", hint: "Display T568B laminated wall chart beside bench." },
+                        { procedure: "3. Trim Evenly & Insert into Plug", infoSafety: "Trim wire tips straight to 12mm using crimper cutter. Hold RJ-45 plug with clip facing down and push wires fully until copper tips touch front wall and jacket enters strain-relief collar.", hint: "Inspect plug front and side through transparent housing." },
+                        { procedure: "4. Crimp & Test Continuity", infoSafety: "Insert RJ-45 plug into 8P cavity and squeeze handles until ratchet releases. Repeat for other end. Test with LAN tester and verify sequential LEDs 1–8. Safety: Dispose copper clippings in scrap bin.", hint: "Point out synchronized green LED 1–8 sequence." }
+                    ],
+                    demoApplication: "Allot Cat-6 cable lengths and RJ-45 connectors to trainees to imitate the demonstration. Ask probing questions: 'How do you confirm the outer jacket is locked under the strain-relief bar?'",
+                    demoSummary: "Summarized jacket stripping, T568B wire alignment, 12mm trimming, ratchet crimping, and sequential LED continuity testing.",
+                    demoAssignment: "Prepare two 1-meter T568B Straight-Through patch cords and one Crossover patch cord; label with Roll No. and submit after testing.",
+                    demoReference: "NIMI Trade Practical – ICTSM (1st Year), Exercise 1.4.42, NIMI Chennai.",
+                    nextSkill: "DP-15: Punching Cat-6 UTP Cable onto I/O Information Outlet Box & Patch Panel."
+                }
+            ],
+            Electrician: [
+                {
+                    lessonNo: "LP-21 (Week 16)",
+                    demoNo: "DP-21 (Week 16)",
+                    unit: "Module 5: Domestic & Industrial Wiring",
+                    topic: "Staircase Wiring Circuit (Controlling One Lamp from Two Places)",
+                    lessonTime: "45 Mins (1 Period)",
+                    demoTime: "2 Hours (Practical)",
+                    lessonObjectives: [
+                        "Identify the terminals (Common, L1, L2) and internal switching action of a Two-Way (SPDT) switch.",
+                        "Draw the schematic and wiring diagram for controlling one lamp from two different locations.",
+                        "Explain the current flow path in ON and OFF states along with IE safety rules."
+                    ],
+                    aids: "Whiteboard (WB), Markers, Duster, Pointer, Staircase Wiring Chart, 6A Two-Way Switch (Cut-section), Batten Lamp Holder.",
+                    lessonReview: "Recall one-way switch control of a single lamp and the mandatory rule of connecting switches in the Phase (Live) conductor.",
+                    lessonMotivation: "Ask trainees how a resident walking up a dark staircase turns on the light from downstairs and turns it off upstairs.",
+                    presentation: [
+                        { topic: "1. Construction of Two-Way (SPDT) Switch", info: "Has 3 terminals: one Common (COM) and two changeover terminals (L1, L2). COM connects to either L1 or L2.", hint: "Draw SPDT contact symbol on WB." },
+                        { topic: "2. Staircase Circuit Connections", info: "Incoming Phase connects to COM of Switch-1. L1 and L2 of Switch-1 connect to L1 and L2 of Switch-2 via two strapper wires. COM of Switch-2 connects to the Lamp; Neutral goes directly to the Lamp.", hint: "Use Red for Phase/Strappers and Black for Neutral." },
+                        { topic: "3. Switching Truth Table & IE Rules", info: "When both switches connect COM to L1 (or both to L2), lamp glows. Opposite positions open the circuit. Per IE Rule 32, switches must break the Phase wire.", hint: "Tabulate all 4 switch combinations on WB." }
+                    ],
+                    lessonApplication: "Ask trainees: (1) Why is a two-way switch called SPDT? (2) What happens if Neutral is wired to Switch-1 COM instead of Phase?",
+                    lessonSummary: "Recapitulated SPDT switch terminals, staircase wiring diagram, truth table, and IE Rule 32 safety compliance.",
+                    lessonAssignment: "Objective: (1) State the number of terminals in a two-way switch. Subjective: (2) Draw schematic and layout diagrams of staircase wiring.",
+                    lessonReference: "NIMI Trade Theory – Electrician (1st Year), Module 5, NIMI Chennai.",
+                    nextLesson: "LP-22: Godown Wiring Circuit Using Two-Way Switches.",
+                    demoObjectives: [
+                        "Select appropriate tools, PVC conduits, two-way switches, and 1.5 sq.mm copper conductors.",
+                        "Mount switch boxes, PVC conduit pipes, and batten lamp holder neatly on the wiring board.",
+                        "Wire the two 6A two-way switches and lamp holder adhering to Phase-switching and color-coding standards.",
+                        "Perform insulation resistance and series-lamp continuity tests before energizing with 230V AC."
+                    ],
+                    toolsAndMaterials: "Tools: Insulated Combination Plier, Screwdriver, Wire Stripper, Neon Tester, Series Test Lamp, 500V Megger. Materials: 1.5 sq.mm PVC Copper Wire (Red/Black), 6A 2-Way Switches (2), Batten Holder, Lamp, Conduit & Saddles.",
+                    demoReview: "Review schematic diagram of staircase wiring and verify COM, L1, L2 terminals.",
+                    demoMotivation: "Emphasize that staircase wiring is a frequently tested NCVT practical and residential installation skill.",
+                    demoSteps: [
+                        { procedure: "1. Mark Layout & Fix Conduits", infoSafety: "Mark switch and lamp positions on wiring board. Fix PVC conduits and boxes securely. Safety: Wear insulated footwear; ensure main MCB is OFF.", hint: "Check alignment with steel rule." },
+                        { procedure: "2. Draw Cables & Wire Switches", infoSafety: "Connect Phase (Red) to COM of Switch-1; run strapper wires between L1–L1 and L2–L2. Safety: Strip only 8mm insulation so zero bare copper protrudes.", hint: "Tug-test terminal screws." },
+                        { procedure: "3. Connect Lamp Holder & Neutral", infoSafety: "Connect COM of Switch-2 to lamp holder phase terminal; connect Neutral (Black) directly to the other lamp terminal.", hint: "Verify switches interrupt Phase only." },
+                        { procedure: "4. Megger & Functional Test", infoSafety: "Check insulation (>1 MΩ) with Megger. Test via Series Test Lamp first, then apply 230V AC and toggle both switches.", hint: "Toggle ON from Switch-1 and OFF from Switch-2." }
+                    ],
+                    demoApplication: "Assign each trainee to wire the staircase circuit on their board. Ask probing questions and test every board with a series lamp.",
+                    demoSummary: "Summarized layout, SPDT strapper connections, Phase safety, Megger check, and functional testing.",
+                    demoAssignment: "Complete staircase wiring, record Megger/series-test observations, and draw single-line layout in practical record.",
+                    demoReference: "NIMI Trade Practical – Electrician (1st Year), Exercise 1.5.58, NIMI Chennai.",
+                    nextSkill: "DP-22: Wiring of Godown Lighting Circuit."
+                }
+            ],
+            COPA: [
+                {
+                    lessonNo: "LP-19 (Week 18)",
+                    demoNo: "DP-19 (Week 18)",
+                    unit: "Module 6: Web Design & JavaScript",
+                    topic: "HTML5 Form Controls & Client-Side Validation Using JavaScript",
+                    lessonTime: "45 Mins (1 Period)",
+                    demoTime: "2 Hours (Practical)",
+                    lessonObjectives: [
+                        "Identify semantic HTML5 form elements and native validation attributes.",
+                        "Explain DOM event listeners and event.preventDefault() during form submission.",
+                        "Write JavaScript validation logic for empty fields, email syntax, and numeric inputs."
+                    ],
+                    aids: "Whiteboard (WB), Markers, Projector, PC with VS Code, Browser DevTools.",
+                    lessonReview: "Recall basic HTML5 document structure, element IDs, and JavaScript if-else statements.",
+                    lessonMotivation: "Show an online registration portal and explain how client-side validation catches errors before reaching the server.",
+                    presentation: [
+                        { topic: "1. Semantic HTML5 Form Structure", info: "Wrap inputs inside <form>. Pair <label for='id'> with <input id='id'> for usability and accessibility.", hint: "Write sample <form> snippet on WB." },
+                        { topic: "2. Native Constraint Attributes", info: "Use required, type='email', minlength, maxlength, and pattern='[0-9]{10}' for browser-level validation.", hint: "Highlight regex for 10-digit mobile number." },
+                        { topic: "3. Custom JS DOM Validation", info: "Attach form.addEventListener('submit', function(e) { ... }). Use .value.trim() and call e.preventDefault() if invalid.", hint: "Trace execution when validation returns false." }
+                    ],
+                    lessonApplication: "Ask trainees: (1) Why use .trim()? (2) What happens if e.preventDefault() is omitted?",
+                    lessonSummary: "Recapitulated semantic HTML5 forms, native constraints, and JS submit-event DOM validation.",
+                    lessonAssignment: "Write an HTML5 & JS snippet to validate a 10-digit trainee mobile number.",
+                    lessonReference: "NIMI Trade Theory – COPA, Module 6, NIMI Chennai.",
+                    nextLesson: "LP-20: JavaScript Arrays, Loops & Dynamic Tables.",
+                    demoObjectives: [
+                        "Construct a clean HTML5 Trainee Registration Form in VS Code.",
+                        "Style form controls and inline error containers using CSS.",
+                        "Implement JavaScript submit-event validation for Name, Roll No., and Email.",
+                        "Test edge cases using Browser DevTools."
+                    ],
+                    toolsAndMaterials: "Tools: Desktop PC, VS Code, Chrome/Firefox with DevTools. Materials: Lab Exercise Sheet.",
+                    demoReview: "Recall HTML5 input types and document.getElementById() selector.",
+                    demoMotivation: "Explain that input validation prevents corrupted database records in every web application.",
+                    demoSteps: [
+                        { procedure: "1. Create HTML5 Form Markup", infoSafety: "Code a <form> with labeled inputs for Name, Roll No, Trade, and Email. Safety: Maintain ergonomic posture and screen distance.", hint: "Match label 'for' with input 'id'." },
+                        { procedure: "2. Style Form & Error States", infoSafety: "Add CSS for spacing, focus highlights, and red inline error spans.", hint: "Show contrast clearly on projector." },
+                        { procedure: "3. Write JS Submit Validator", infoSafety: "Add submit listener, trim inputs, check Roll No length and Email regex, call e.preventDefault() on errors.", hint: "Highlight e.preventDefault() in VS Code." },
+                        { procedure: "4. Test Edge Cases in DevTools", infoSafety: "Press F12 (Console) and test blank spaces, invalid emails, and valid data for zero errors.", hint: "Show green confirmation on valid submit." }
+                    ],
+                    demoApplication: "Instruct trainees to build the form and add a 10-digit mobile number validation rule independently.",
+                    demoSummary: "Summarized form creation, CSS styling, JS submit validation, and DevTools testing.",
+                    demoAssignment: "Add Password strength and Confirm Password matching validation.",
+                    demoReference: "NIMI Trade Practical – COPA, Exercise 1.6.64, NIMI Chennai.",
+                    nextSkill: "DP-20: Building an Interactive JavaScript Calculator."
+                }
+            ],
+            Fitter: [
+                {
+                    lessonNo: "LP-06 (Week 5)",
+                    demoNo: "DP-06 (Week 5)",
+                    unit: "Module 2: Basic Fitting Operations",
+                    topic: "Classification of Files, Filing Techniques & Flatness Checking",
+                    lessonTime: "45 Mins (1 Period)",
+                    demoTime: "2 Hours (Practical)",
+                    lessonObjectives: [
+                        "Identify parts of a hand file and classify files by cut and grade.",
+                        "Explain correct bench vice height, stance, and stroke pressure during flat filing.",
+                        "Describe light-gap inspection using an Engineer's Try Square."
+                    ],
+                    aids: "Whiteboard (WB), Markers, File Nomenclature Chart, Flat Bastard File, Smooth File, Try Square.",
+                    lessonReview: "Recall workshop marking tools (scriber, dot punch, surface plate).",
+                    lessonMotivation: "Explain that precision hand filing is the foundational skill of every master fitter.",
+                    presentation: [
+                        { topic: "1. Parts, Cuts & Grades of Files", info: "Parts: Tang, Heel, Face, Edge, Tip. Cuts: Single (60°), Double (70°/51°). Grades: Rough, Bastard, Second Cut, Smooth, Dead Smooth.", hint: "Draw labeled file sketch on WB." },
+                        { topic: "2. Bench Vice Height & Posture", info: "Vice jaws at elbow height (~105 cm). Apply pressure on forward cutting stroke; release on return stroke.", hint: "Demonstrate two-hand grip." },
+                        { topic: "3. Flatness & Squareness Check", info: "Place Try Square blade across filed surface facing light; zero light gap indicates true flatness.", hint: "Explain cleaning pinned files with file card." }
+                    ],
+                    lessonApplication: "Ask trainees: (1) Why release pressure on the return stroke? (2) What is 'pinning' of a file?",
+                    lessonSummary: "Recapitulated file parts, grades, ergonomic filing posture, and Try Square inspection.",
+                    lessonAssignment: "Sketch a hand file labeling all parts and explain cross filing vs draw filing.",
+                    lessonReference: "NIMI Trade Theory – Fitter (1st Year), Module 2, NIMI Chennai.",
+                    nextLesson: "LP-07: Hacksaw Blades & Manual Sawing Techniques.",
+                    demoObjectives: [
+                        "Clamp an MS flat workpiece securely in a bench vice with proper projection.",
+                        "Perform rough cross-filing using a 300mm Flat Bastard File.",
+                        "Finish the surface smooth using a 250mm Flat Smooth File and clean teeth with a file card.",
+                        "Verify surface flatness and 90° squareness using an Engineer's Try Square."
+                    ],
+                    toolsAndMaterials: "Tools: Bench Vice, 300mm Flat Bastard File, 250mm Smooth File, Try Square, Steel Rule, File Card, Bench Brush. Materials: MS Flat (52 x 52 x 6 mm), Chalk.",
+                    demoReview: "Recall file grades and elbow-height bench vice posture.",
+                    demoMotivation: "Emphasize that true flatness and 90° datum edges are required in every fitting job.",
+                    demoSteps: [
+                        { procedure: "1. Inspect Handle & Clamp Job", infoSafety: "Check tight file handle. Clamp MS flat with 5–8 mm above vice jaws. Safety: Never use a file without a handle; never blow filings with mouth.", hint: "Show 5–8 mm projection." },
+                        { procedure: "2. Rough Cross-Filing", infoSafety: "Grip handle with right hand, tip with left palm. File diagonally at 45° with steady forward strokes; release on return.", hint: "Show diagonal cross-hatch pattern." },
+                        { procedure: "3. Clean Teeth & Finish File", infoSafety: "Rub chalk on file face and clean chips with file card. Finish with 250mm Smooth File.", hint: "Brush parallel to tooth rows." },
+                        { procedure: "4. Inspect Flatness & 90°", infoSafety: "Wipe with bench brush. Check Try Square lengthwise, crosswise, and diagonally toward light for zero gap.", hint: "Hold at eye level toward light." }
+                    ],
+                    demoApplication: "Allot MS flats to trainees for cross-filing practice and Try Square checks.",
+                    demoSummary: "Summarized clamping, cross-filing, file-card cleaning, finishing, and Try Square inspection.",
+                    demoAssignment: "File an MS Flat (50 x 50 x 6 mm) to true flatness and 90° squareness within ±0.2 mm.",
+                    demoReference: "NIMI Trade Practical – Fitter (1st Year), Exercise 1.2.12, NIMI Chennai.",
+                    nextSkill: "DP-07: Marking Parallel Lines Using Vernier Height Gauge."
+                }
+            ]
+        };
+
+        let state = {
+            settings: { ...DEFAULT_SETTINGS },
+            trades: [],
+            savedPlans: [],
+            currentTab: 'planner',
+            planType: 'lesson',
+            currentGeneratedPlan: null
+        };
+
+        function loadState() {
+            try {
+                const s = localStorage.getItem('iti_planner_settings');
+                const t = localStorage.getItem('iti_planner_trades');
+                const p = localStorage.getItem('iti_planner_saved');
+                if (s) state.settings = JSON.parse(s);
+                state.trades = t ? JSON.parse(t) : JSON.parse(JSON.stringify(DEFAULT_TRADES));
+                state.savedPlans = p ? JSON.parse(p) : [];
+            } catch (e) {
+                state.trades = JSON.parse(JSON.stringify(DEFAULT_TRADES));
+                state.savedPlans = [];
+            }
+        }
+
+        function persistState() {
+            try {
+                localStorage.setItem('iti_planner_settings', JSON.stringify(state.settings));
+                localStorage.setItem('iti_planner_trades', JSON.stringify(state.trades));
+                localStorage.setItem('iti_planner_saved', JSON.stringify(state.savedPlans));
+            } catch (e) {
+                console.error(e);
+            }
+            updateProfileUI();
+        }
+
+        function updateProfileUI() {
+            document.getElementById('sidebar-iti-name').textContent = state.settings.itiName;
+            document.getElementById('sidebar-instructor-name').textContent = `Instructor: ${state.settings.instructorName}`;
+            document.getElementById('saved-plans-badge').textContent = state.savedPlans.length;
+        }
+
+        function toggleMobileNav() {
+            const nav = document.getElementById('sidebar-nav');
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+        }
+
+        function switchTab(tabId) {
+            state.currentTab = tabId;
+            ['planner', 'savedplans'].forEach(id => {
+                document.getElementById(`view-${id}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${id}`);
+                btn.classList.remove('bg-sky-600', 'text-white', 'shadow-md', 'shadow-sky-950/50');
+                btn.classList.add('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+            });
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            const active = document.getElementById(`nav-${tabId}`);
+            active.classList.add('bg-sky-600', 'text-white', 'shadow-md', 'shadow-sky-950/50');
+            active.classList.remove('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+
+            document.getElementById('header-page-title').textContent =
+                tabId === 'planner' ? 'Lesson & Demonstration Plan Generator' : 'Saved Plans Archive';
+
+            if (tabId === 'savedplans') renderSavedPlansGrid();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-slate-900 text-white border-emerald-500'
+                : 'bg-rose-900 text-white border-rose-400';
+            const icon = type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-exclamation text-rose-300';
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border-l-4 ${colors} text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Trade Management
+        function populateTradeSelects() {
+            const sel = document.getElementById('plan-trade');
+            const prev = sel.value;
+            sel.innerHTML = state.trades.map(tr => `<option value="${tr.name}">${tr.name} (${tr.duration})</option>`).join('');
+            if (prev && state.trades.some(t => t.name === prev)) sel.value = prev;
+        }
+
+        function openTradesModal() {
+            renderTradesList();
+            document.getElementById('trades-modal').classList.remove('hidden');
+        }
+        function closeTradesModal() {
+            document.getElementById('trades-modal').classList.add('hidden');
+        }
+        function renderTradesList() {
+            document.getElementById('trades-list-container').innerHTML = state.trades.map(tr => `
+                <div class="flex items-center justify-between px-4 py-3 bg-white hover:bg-slate-50">
+                    <div>
+                        <p class="text-xs font-bold text-slate-900">${tr.name}</p>
+                        <p class="text-[11px] text-slate-500">Duration: ${tr.duration}</p>
+                    </div>
+                    <button onclick="deleteTrade('${tr.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 text-rose-600 hover:bg-rose-50 rounded-lg text-xs font-bold">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Delete
+                    </button>
+                </div>
+            `).join('');
+        }
+        function addNewTrade(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('new-trade-name');
+            const duration = document.getElementById('new-trade-duration').value;
+            const name = nameInput.value.trim();
+            if (!name) return;
+            if (state.trades.some(t => t.name.toLowerCase() === name.toLowerCase())) {
+                showToast(`Trade "${name}" already exists!`, 'error');
+                return;
+            }
+            state.trades.push({ name, duration });
+            nameInput.value = '';
+            persistState();
+            populateTradeSelects();
+            renderTradesList();
+            populateTopicPresets();
+            showToast(`Added trade "${name}"!`);
+        }
+        function deleteTrade(tradeName) {
+            if (state.trades.length <= 1) {
+                showToast("At least one trade must remain.", "error");
+                return;
+            }
+            state.trades = state.trades.filter(t => t.name !== tradeName);
+            persistState();
+            populateTradeSelects();
+            renderTradesList();
+            populateTopicPresets();
+            showToast(`Deleted trade "${tradeName}"`, "error");
+        }
+
+        // Settings Modal
+        function openSettingsModal() {
+            document.getElementById('set-iti-name').value = state.settings.itiName;
+            document.getElementById('set-instructor').value = state.settings.instructorName;
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+        function saveSettingsForm(e) {
+            e.preventDefault();
+            state.settings.itiName = document.getElementById('set-iti-name').value.trim();
+            state.settings.instructorName = document.getElementById('set-instructor').value.trim();
+            persistState();
+            closeSettingsModal();
+            generateInstructionalPlan();
+            showToast("Institute profile updated!");
+        }
+
+        // Plan Generator Logic
+        function setPlanType(type) {
+            state.planType = type;
+            const btnLesson = document.getElementById('btn-type-lesson');
+            const btnDemo = document.getElementById('btn-type-demo');
+            if (type === 'lesson') {
+                btnLesson.className = "px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-sky-600 text-white shadow-sm";
+                btnDemo.className = "px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900";
+                document.getElementById('label-plan-no').textContent = "Lesson No (Ref Syllabus)";
+                document.getElementById('label-plan-topic').textContent = "Lesson Heading / Title";
+            } else {
+                btnDemo.className = "px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-600 text-white shadow-sm";
+                btnLesson.className = "px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900";
+                document.getElementById('label-plan-no').textContent = "Demo No (Ref Syllabus)";
+                document.getElementById('label-plan-topic').textContent = "SKILL (Skill to be Performed)";
+            }
+            applyTopicPreset();
+        }
+
+        function populateTopicPresets() {
+            const trade = document.getElementById('plan-trade').value;
+            const presetSelect = document.getElementById('plan-preset');
+            const presets = SYLLABUS_PRESETS[trade] || [];
+            if (presets.length > 0) {
+                presetSelect.innerHTML = presets.map((p, idx) => `<option value="${idx}">${p.topic}</option>`).join('') +
+                    `<option value="custom">-- Custom Topic Entry --</option>`;
+            } else {
+                presetSelect.innerHTML = `<option value="custom">-- Custom Topic for ${trade} --</option>`;
+            }
+            applyTopicPreset();
+        }
+
+        function applyTopicPreset() {
+            const trade = document.getElementById('plan-trade').value;
+            const idx = document.getElementById('plan-preset').value;
+            if (idx === 'custom') {
+                document.getElementById('plan-no').value = state.planType === 'lesson' ? 'LP-01' : 'DP-01';
+                document.getElementById('plan-duration').value = state.planType === 'lesson' ? '45 Mins (1 Period)' : '2 Hours (Practical)';
+                generateInstructionalPlan();
+                return;
+            }
+            const preset = SYLLABUS_PRESETS[trade]?.[idx];
+            if (preset) {
+                document.getElementById('plan-unit').value = preset.unit;
+                document.getElementById('plan-topic').value = preset.topic;
+                document.getElementById('plan-no').value = state.planType === 'lesson' ? preset.lessonNo : preset.demoNo;
+                document.getElementById('plan-duration').value = state.planType === 'lesson' ? preset.lessonTime : preset.demoTime;
+                generateInstructionalPlan();
+            }
+        }
+
+        function buildSmartFallbackContent(trade, unit, topic) {
+            return {
+                unit, topic,
+                lessonObjectives: [
+                    `Define the fundamental working principle and terminology of ${topic} in ${trade} trade.`,
+                    `Identify the main components, ratings, and constructional features of ${topic}.`,
+                    `Explain the standard operational sequence and safety precautions for ${topic}.`
+                ],
+                aids: `CB / Whiteboard (WB), Colored Markers, Duster, Pointer, LCD Projector, NCVT Trade Wall Chart & Model for ${trade}.`,
+                lessonReview: `Review the previous module's concepts and link trainees' prior knowledge to ${topic}.`,
+                lessonMotivation: `Explain the industrial relevance of ${topic} in ${trade} workshops and how mastering it prevents equipment failure.`,
+                presentation: [
+                    { topic: `1. Introduction & Principle of ${topic}`, info: `Define ${topic} clearly per NCVT CTS syllabus standards, explaining its core working principle.`, hint: `Draw labeled diagram on WB.` },
+                    { topic: `2. Construction, Specifications & Ratings`, info: `Detail primary sub-assemblies, standard ratings, tolerances, and selection criteria applied in ${trade}.`, hint: `Display specification chart / model.` },
+                    { topic: `3. Operational Rules & Safety`, info: `Explain standard operating procedures, common fault causes, and mandatory safety checks.`, hint: `Highlight safety symbols on board.` }
+                ],
+                lessonApplication: `Ask developing and probing questions: (1) State the primary function of ${topic}. (2) How do parameter changes affect performance? (3) List two safety precautions for ${topic}.`,
+                lessonSummary: `Recapitulated definitions, specifications, working principles, and safety norms of "${topic}".`,
+                lessonAssignment: `Objective: (1) List two standard specifications of ${topic}. Subjective: (2) Draw a neat labeled diagram and explain its working.`,
+                lessonReference: `NIMI Trade Theory – ${trade}, ${unit}, NIMI Chennai.`,
+                nextLesson: `Next sequential topic following "${topic}" in ${unit}.`,
+                demoObjectives: [
+                    `Select and inspect required tools, measuring instruments, and raw materials for ${topic}.`,
+                    `Set up and align workpiece/components accurately per NCVT job specifications.`,
+                    `Execute the practical operation of ${topic} step-by-step following workshop safety rules.`,
+                    `Test and verify the completed practical output against standard accuracy tolerances.`
+                ],
+                toolsAndMaterials: `Tools & Equipment: Standard ${trade} Hand Tool Kit, Measuring/Testing Instruments, PPE Kit. Raw Materials: Specified materials, fasteners/connectors, cleaning cloth, job sheet.`,
+                demoReview: `Recall the theoretical working principle, layout, and safety rules related to ${topic}.`,
+                demoMotivation: `Demonstrate a finished benchmark sample of ${topic} and explain its practical application in NCVT trade tests.`,
+                demoSteps: [
+                    { procedure: `1. Job Preparation & Tool Inspection`, infoSafety: `Verify raw material dimensions and inspect all tools. Safety: Wear mandatory PPE and keep workbench clean.`, hint: `Display job drawing and tool layout.` },
+                    { procedure: `2. Marking, Mounting & Setup`, infoSafety: `Mark reference lines/terminals accurately and secure components rigidly. Safety: Double-check alignment before applying power/force.`, hint: `Point out datum points / polarity.` },
+                    { procedure: `3. Core Practical Execution`, infoSafety: `Perform primary operational steps of ${topic} smoothly, checking intermediate readings. Safety: Keep hands clear of moving parts or live terminals.`, hint: `Demonstrate correct tool grip.` },
+                    { procedure: `4. Testing, Quality Check & 5S`, infoSafety: `Test completed job, record readings, clean tools, and return them to the tool crib.`, hint: `Verify zero-error reading.` }
+                ],
+                demoApplication: `Allot tools and materials so trainees can imitate the demonstration step-by-step. Ask probing questions while supervising.`,
+                demoSummary: `Summarized tool selection, step-by-step execution, safety precautions, and quality testing for "${topic}".`,
+                demoAssignment: `Complete "${topic}" independently, record test observations, and submit the job sheet.`,
+                demoReference: `NIMI Trade Practical – ${trade}, ${unit}, NIMI Chennai.`,
+                nextSkill: `Next sequential practical exercise following "${topic}" in ${unit}.`
+            };
+        }
+
+        function addPresentationRow() {
+            const tbody = document.getElementById('plan-presentation-tbody');
+            if (!tbody) return;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td contenteditable="true" class="border border-slate-900 p-2.5 font-semibold align-top">New Step / Topic</td>
+                <td contenteditable="true" class="border border-slate-900 p-2.5 align-top">Enter detailed information points / safety precautions...</td>
+                <td class="border border-slate-900 p-2.5 text-slate-700 italic align-top relative group">
+                    <div contenteditable="true" class="pr-6">Spot hints / chart / symbol</div>
+                    <button type="button" onclick="this.closest('tr').remove()" title="Remove Row" class="no-print opacity-0 group-hover:opacity-100 absolute top-1.5 right-1.5 text-rose-500 hover:text-rose-700 text-xs p-1">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            showToast("Added new row to Presentation table");
+        }
+
+        function getPresetDiagramSVG(topic) {
+            const t = (topic || '').toLowerCase();
+            if (t.includes('rj-45') || t.includes('crimping') || t.includes('t568')) {
+                return `
+                    <svg viewBox="0 0 680 230" class="w-full max-w-2xl mx-auto h-auto bg-white rounded-lg border border-slate-200 p-2" xmlns="http://www.w3.org/2000/svg">
+                        <text x="340" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">EIA/TIA T568B RJ-45 (8P8C) Pinout &amp; Color Code</text>
+                        <rect x="210" y="40" width="260" height="110" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+                        <rect x="245" y="150" width="190" height="32" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+                        <text x="340" y="170" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">Strain-Relief Latch Collar</text>
+                        <!-- 8 Pins -->
+                        <rect x="230" y="42" width="18" height="106" fill="#fed7aa" stroke="#ea580c"/>
+                        <rect x="259" y="42" width="18" height="106" fill="#f97316" stroke="#c2410c"/>
+                        <rect x="288" y="42" width="18" height="106" fill="#bbf7d0" stroke="#16a34a"/>
+                        <rect x="317" y="42" width="18" height="106" fill="#2563eb" stroke="#1d4ed8"/>
+                        <rect x="346" y="42" width="18" height="106" fill="#bfdbfe" stroke="#2563eb"/>
+                        <rect x="375" y="42" width="18" height="106" fill="#16a34a" stroke="#15803d"/>
+                        <rect x="404" y="42" width="18" height="106" fill="#d6d3d1" stroke="#78350f"/>
+                        <rect x="433" y="42" width="18" height="106" fill="#78350f" stroke="#451a03"/>
+                        <!-- Pin Labels -->
+                        <g font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">
+                            <text x="239" y="200">1:WO</text><text x="268" y="200">2:O</text>
+                            <text x="297" y="200">3:WG</text><text x="326" y="200">4:B</text>
+                            <text x="355" y="200">5:WB</text><text x="384" y="200">6:G</text>
+                            <text x="413" y="200">7:WBr</text><text x="442" y="200">8:Br</text>
+                        </g>
+                        <text x="340" y="219" text-anchor="middle" font-size="10" fill="#475569">Pins 1, 2 (Tx) &amp; 3, 6 (Rx) carry data in 100BASE-TX Ethernet | Untwist length ≤ 13mm</text>
+                    </svg>
+                `;
+            }
+            if (t.includes('staircase') || t.includes('two-way') || t.includes('spdt')) {
+                return `
+                    <svg viewBox="0 0 680 210" class="w-full max-w-2xl mx-auto h-auto bg-white rounded-lg border border-slate-200 p-2" xmlns="http://www.w3.org/2000/svg">
+                        <text x="340" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Staircase Wiring Circuit (2-Way SPDT Switches)</text>
+                        <text x="40" y="88" font-size="11" font-weight="bold" fill="#dc2626">Phase (L)</text>
+                        <text x="40" y="168" font-size="11" font-weight="bold" fill="#0f172a">Neutral (N)</text>
+                        <line x1="95" y1="84" x2="170" y2="84" stroke="#dc2626" stroke-width="2.5"/>
+                        <rect x="170" y="55" width="70" height="60" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+                        <text x="205" y="130" text-anchor="middle" font-size="10" font-weight="bold">Switch 1 (SPDT)</text>
+                        <circle cx="182" cy="84" r="4" fill="#dc2626"/>
+                        <circle cx="228" cy="68" r="4" fill="#dc2626"/>
+                        <circle cx="228" cy="100" r="4" fill="#dc2626"/>
+                        <line x1="182" y1="84" x2="225" y2="69" stroke="#0f172a" stroke-width="2.5"/>
+                        <!-- Strappers -->
+                        <line x1="228" y1="68" x2="380" y2="68" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,3"/>
+                        <line x1="228" y1="100" x2="380" y2="100" stroke="#ea580c" stroke-width="2" stroke-dasharray="6,3"/>
+                        <text x="304" y="60" text-anchor="middle" font-size="10" fill="#dc2626">Strapper L1–L1</text>
+                        <text x="304" y="114" text-anchor="middle" font-size="10" fill="#ea580c">Strapper L2–L2</text>
+                        <rect x="368" y="55" width="70" height="60" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+                        <text x="403" y="130" text-anchor="middle" font-size="10" font-weight="bold">Switch 2 (SPDT)</text>
+                        <circle cx="380" cy="68" r="4" fill="#dc2626"/>
+                        <circle cx="380" cy="100" r="4" fill="#dc2626"/>
+                        <circle cx="426" cy="84" r="4" fill="#dc2626"/>
+                        <line x1="383" y1="69" x2="426" y2="84" stroke="#0f172a" stroke-width="2.5"/>
+                        <!-- Lamp -->
+                        <line x1="426" y1="84" x2="520" y2="84" stroke="#dc2626" stroke-width="2.5"/>
+                        <circle cx="545" cy="84" r="24" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>
+                        <text x="545" y="88" text-anchor="middle" font-size="11" font-weight="bold">LAMP</text>
+                        <line x1="545" y1="108" x2="545" y2="164" stroke="#0f172a" stroke-width="2.5"/>
+                        <line x1="95" y1="164" x2="545" y2="164" stroke="#0f172a" stroke-width="2.5"/>
+                    </svg>
+                `;
+            }
+            if (t.includes('file') || t.includes('filing')) {
+                return `
+                    <svg viewBox="0 0 680 180" class="w-full max-w-2xl mx-auto h-auto bg-white rounded-lg border border-slate-200 p-2" xmlns="http://www.w3.org/2000/svg">
+                        <text x="340" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Nomenclature &amp; Parts of a Flat Hand File</text>
+                        <polygon points="85,82 145,76 145,104 85,98" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                        <rect x="145" y="68" width="38" height="44" rx="4" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+                        <rect x="183" y="68" width="38" height="44" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+                        <rect x="221" y="68" width="340" height="44" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                        <line x1="230" y1="70" x2="555" y2="110" stroke="#64748b" stroke-width="1"/>
+                        <line x1="250" y1="70" x2="560" y2="108" stroke="#64748b" stroke-width="1"/>
+                        <line x1="230" y1="110" x2="555" y2="70" stroke="#64748b" stroke-width="1"/>
+                        <g font-size="11" font-weight="bold" fill="#0f172a" text-anchor="middle">
+                            <text x="115" y="55">Tang</text><line x1="115" y1="59" x2="115" y2="78" stroke="#0f172a"/>
+                            <text x="164" y="135">Ferrule</text><line x1="164" y1="112" x2="164" y2="124" stroke="#0f172a"/>
+                            <text x="202" y="55">Heel</text><line x1="202" y1="59" x2="202" y2="68" stroke="#0f172a"/>
+                            <text x="390" y="55">Face (Double Cut Teeth)</text><line x1="390" y1="59" x2="390" y2="68" stroke="#0f172a"/>
+                            <text x="390" y="135">Edge</text><line x1="390" y1="112" x2="390" y2="124" stroke="#0f172a"/>
+                            <text x="562" y="55">Tip / Point</text><line x1="562" y1="59" x2="562" y2="68" stroke="#0f172a"/>
+                        </g>
+                    </svg>
+                `;
+            }
+            if (t.includes('html5') || t.includes('form') || t.includes('validation')) {
+                return `
+                    <svg viewBox="0 0 680 175" class="w-full max-w-2xl mx-auto h-auto bg-white rounded-lg border border-slate-200 p-2" xmlns="http://www.w3.org/2000/svg">
+                        <text x="340" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Client-Side HTML5 &amp; JavaScript Validation Flow</text>
+                        <rect x="30" y="58" width="130" height="58" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                        <text x="95" y="83" text-anchor="middle" font-size="11" font-weight="bold">HTML5 Form</text>
+                        <text x="95" y="99" text-anchor="middle" font-size="9">User Clicks Submit</text>
+                        <line x1="160" y1="87" x2="205" y2="87" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+                        <rect x="208" y="58" width="145" height="58" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                        <text x="280" y="83" text-anchor="middle" font-size="11" font-weight="bold">JS Submit Listener</text>
+                        <text x="280" y="99" text-anchor="middle" font-size="9">trim() &amp; Regex Check</text>
+                        <line x1="353" y1="74" x2="420" y2="55" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="353" y1="100" x2="420" y2="122" stroke="#dc2626" stroke-width="2"/>
+                        <rect x="425" y="34" width="220" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+                        <text x="535" y="59" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#166534">Valid → Submit Data to Server</text>
+                        <rect x="425" y="102" width="220" height="42" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                        <text x="535" y="127" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#991b1b">Invalid → e.preventDefault() + Error</text>
+                    </svg>
+                `;
+            }
+            return `
+                <div class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center bg-slate-50">
+                    <i class="fa-solid fa-diagram-project text-3xl text-slate-400 mb-2"></i>
+                    <p class="text-xs font-bold text-slate-700">Labeled Technical Diagram Placeholder: ${topic}</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Click <strong>Upload Diagram</strong> above to insert your own labeled schematic or image.</p>
+                </div>
+            `;
+        }
+
+        function handleDiagramUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const container = document.getElementById('plan-diagram-container');
+                if (container) {
+                    container.innerHTML = `<img src="${e.target.result}" alt="Uploaded Technical Diagram" class="max-h-72 mx-auto rounded-lg border border-slate-300 object-contain">`;
+                    showToast("Diagram uploaded into plan!");
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removePlanDiagramSection() {
+            const sec = document.getElementById('plan-diagram-section');
+            if (sec) {
+                sec.remove();
+                showToast("Removed diagram section", "error");
+            }
+        }
+
+        function buildDiagramSectionHTML(topic) {
+            const diagramBody = getPresetDiagramSVG(topic);
+            return `
+                <div id="plan-diagram-section" class="mb-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-3 py-1.5">
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">DIAGRAM / SKETCH: Labeled Technical Illustration</h3>
+                        <div class="flex items-center gap-2 no-print">
+                            <button type="button" id="btn-gen-ai-diagram" onclick="generateAIDiagram()" class="px-2.5 py-1 bg-purple-600 hover:bg-purple-500 text-white rounded text-[11px] font-bold transition-all flex items-center gap-1">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Diagram</span>
+                            </button>
+                            <label class="cursor-pointer px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded text-[11px] font-bold transition-all">
+                                <i class="fa-solid fa-upload mr-1"></i>Upload Diagram
+                                <input type="file" accept="image/*" class="hidden" onchange="handleDiagramUpload(event)">
+                            </label>
+                            <button type="button" onclick="removePlanDiagramSection()" class="px-2 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded text-[11px] font-bold">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+        function buildDiagramSectionHTML(topic) {
+            const diagramBody = getPresetDiagramSVG(topic);
+            return `
+                <div id="plan-diagram-section" class="mb-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-3 py-1.5">
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">DIAGRAM / SKETCH: Labeled Technical Illustration</h3>
+                        <div class="flex items-center gap-2 no-print">
+                            <button type="button" id="btn-gen-ai-diagram" onclick="generateAIDiagram()" class="px-2.5 py-1 bg-purple-600 hover:bg-purple-500 text-white rounded text-[11px] font-bold transition-all flex items-center gap-1">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Diagram</span>
+                            </button>
+                            <label class="cursor-pointer px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded text-[11px] font-bold transition-all">
+                                <i class="fa-solid fa-upload mr-1"></i>Upload Diagram
+                                <input type="file" accept="image/*" class="hidden" onchange="handleDiagramUpload(event)">
+                            </label>
+                            <button type="button" onclick="removePlanDiagramSection()" class="px-2 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded text-[11px] font-bold">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="border border-t-0 border-slate-900 p-3.5 text-center bg-white">
+                        <div id="plan-diagram-container">${diagramBody}</div>
+                        <p contenteditable="true" class="text-[11px] font-semibold italic text-slate-600 mt-2">Fig: Labeled diagram for ${topic} (click to edit caption)</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return res;
+                    if (res.status === 429 || res.status >= 500) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    return res;
+                } catch (err) {
+                    if (attempt === maxRetries - 1) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+            throw new Error("API request failed after retries.");
+        }
+
+        async function generatePlanWithGemini(trade, unit, topic, planType) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const systemPrompt = "You are a senior NCVT/DGT ITI Training Officer (TO) in India. Generate accurate, technical, classroom-ready vocational content strictly aligned with official DGT Lesson Plan and Demonstration Plan formats. Always write measurable action-verb objectives (2 to 4 objectives).";
+            const userPrompt = `Generate a complete DGT/NCVT ${planType === 'lesson' ? 'Lesson Plan (Theory)' : 'Demonstration Plan (Practical)'} for:
+Trade: ${trade}
+Module/Unit: ${unit}
+Topic / Skill: ${topic}
+Provide detailed, technically accurate information points, safety precautions, spot hints, developing questions, summary, assignment, NIMI reference book name, and next topic.`;
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    lessonObjectives: { type: "ARRAY", items: { type: "STRING" } },
+                    aids: { type: "STRING" },
+                    lessonReview: { type: "STRING" },
+                    lessonMotivation: { type: "STRING" },
+                    presentation: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                topic: { type: "STRING" },
+                                info: { type: "STRING" },
+                                hint: { type: "STRING" }
+                            },
+                            required: ["topic", "info", "hint"]
+                        }
+                    },
+                    lessonApplication: { type: "STRING" },
+                    lessonSummary: { type: "STRING" },
+                    lessonAssignment: { type: "STRING" },
+                    lessonReference: { type: "STRING" },
+                    nextLesson: { type: "STRING" },
+                    demoObjectives: { type: "ARRAY", items: { type: "STRING" } },
+                    toolsAndMaterials: { type: "STRING" },
+                    demoReview: { type: "STRING" },
+                    demoMotivation: { type: "STRING" },
+                    demoSteps: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                procedure: { type: "STRING" },
+                                infoSafety: { type: "STRING" },
+                                hint: { type: "STRING" }
+                            },
+                            required: ["procedure", "infoSafety", "hint"]
+                        }
+                    },
+                    demoApplication: { type: "STRING" },
+                    demoSummary: { type: "STRING" },
+                    demoAssignment: { type: "STRING" },
+                    demoReference: { type: "STRING" },
+                    nextSkill: { type: "STRING" }
+                }
+            };
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: schema
+                }
+            };
+
+            const response = await fetchWithBackoff(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const result = await response.json();
+            const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) throw new Error("Empty response from Gemini");
+            return JSON.parse(rawText);
+        }
+
+        async function generateAIDiagram() {
+            const topic = document.getElementById('plan-topic').value.trim();
+            const trade = document.getElementById('plan-trade').value;
+            const container = document.getElementById('plan-diagram-container');
+            const btn = document.getElementById('btn-gen-ai-diagram');
+            if (!container || !topic) return;
+
+            const originalBtnHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Generating...</span>`;
+            }
+            container.innerHTML = `
+                <div class="py-10 text-center text-slate-600">
+                    <i class="fa-solid fa-spinner fa-spin text-2xl text-purple-600 mb-2"></i>
+                    <p class="text-xs font-bold">Gemini AI is drawing a labeled technical diagram for "${topic}"...</p>
+                </div>
+            `;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+                const prompt = `Clean textbook-style technical diagram with clear, legible black labels on a pure white background illustrating "${topic}" for the vocational ITI trade "${trade}". Engineering drawing schematic style, sharp lines, high contrast, educational chart.`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseModalities: ['TEXT', 'IMAGE']
+                    }
+                };
+
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+                if (!base64Data) throw new Error("No image returned");
+
+                container.innerHTML = `<img src="data:image/png;base64,${base64Data}" alt="AI Labeled Diagram: ${topic}" class="max-h-80 mx-auto rounded-lg border border-slate-300 object-contain bg-white">`;
+                showToast("AI labeled diagram generated!");
+            } catch (err) {
+                container.innerHTML = getPresetDiagramSVG(topic);
+                showToast("AI diagram unavailable right now; showing default.", "error");
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtnHtml;
+                }
+            }
+        }
+
+        function renderPlanDocument(trade, planNo, unit, duration, topic, today, contentData) {
+            state.currentGeneratedPlan = {
+                id: 'plan_' + Date.now(),
+                type: state.planType,
+                trade, planNo, unit, duration, topic, date: today
+            };
+
+            const wrapper = document.getElementById('plan-document-wrapper');
+
+            if (state.planType === 'lesson') {
+                const rows = (contentData.presentation || []).map(r => `
+                    <tr>
+                        <td contenteditable="true" class="border border-slate-900 p-2.5 font-semibold align-top">${r.topic}</td>
+                        <td contenteditable="true" class="border border-slate-900 p-2.5 align-top">${r.info}</td>
+                        <td class="border border-slate-900 p-2.5 text-slate-700 italic align-top relative group">
+                            <div contenteditable="true" class="pr-6">${r.hint}</div>
+                            <button type="button" onclick="this.closest('tr').remove()" title="Remove Row" class="no-print opacity-0 group-hover:opacity-100 absolute top-1.5 right-1.5 text-rose-500 hover:text-rose-700 text-xs p-1">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                wrapper.innerHTML = `
+                    <div class="border-2 border-slate-900 p-5 sm:p-7 font-sans text-slate-900">
+                        <div class="text-center border-b-2 border-slate-900 pb-2.5 mb-3">
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-600">${state.settings.itiName}</p>
+                            <h2 class="text-xl font-extrabold uppercase tracking-wider text-slate-900 mt-0.5 underline underline-offset-4">LESSON PLAN</h2>
+                        </div>
+                        <table class="w-full border-collapse border border-slate-900 text-xs sm:text-sm mb-4">
+                            <tr>
+                                <td class="border border-slate-900 p-2 w-1/2"><strong>Trade:</strong> <span contenteditable="true" class="font-semibold">${trade}</span></td>
+                                <td class="border border-slate-900 p-2 w-1/2"><strong>Date:</strong> <span contenteditable="true" class="font-semibold">${today}</span></td>
+                            </tr>
+                            <tr>
+                                <td class="border border-slate-900 p-2"><strong>Lesson No:</strong> <span contenteditable="true" class="font-mono font-semibold">${planNo}</span></td>
+                                <td class="border border-slate-900 p-2"><strong>Time:</strong> <span contenteditable="true" class="font-semibold">${duration}</span></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="border border-slate-900 p-2"><strong>Module / Unit:</strong> <span contenteditable="true" class="font-semibold">${unit}</span></td>
+                            </tr>
+                        </table>
+
+                        <div class="mb-4">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wide bg-slate-900 text-white px-3 py-1.5">I. PREPARATION:</h3>
+                            <div class="border border-t-0 border-slate-900 p-3.5 space-y-3 text-xs sm:text-sm">
+                                <div class="pb-2 border-b border-slate-300">
+                                    <span class="font-extrabold uppercase">Title: </span>
+                                    <span contenteditable="true" class="font-bold text-base text-sky-950">${topic}</span>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-slate-900">(1) Objectives: <span class="font-normal italic text-slate-700">(After teaching of this lesson the learners will be able to)</span></p>
+                                    <ul contenteditable="true" class="list-disc pl-6 mt-1 space-y-1 text-slate-800">
+                                        ${(contentData.lessonObjectives || []).map(obj => `<li>${obj}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                <div>
+                                    <span class="font-bold text-slate-900">(2) Teaching Aids: </span>
+                                    <span contenteditable="true" class="text-slate-800">${contentData.aids || ''}</span>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-slate-900">(3) Introduction:</p>
+                                    <div class="pl-4 mt-1 space-y-1.5">
+                                        <p><strong>(a) Review:</strong> <span contenteditable="true">${contentData.lessonReview || ''}</span></p>
+                                        <p><strong>(b) Motivation:</strong> <span contenteditable="true">${contentData.lessonMotivation || ''}</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wide bg-slate-900 text-white px-3 py-1.5">II. PRESENTATION:</h3>
+                            <table class="w-full border-collapse border border-slate-900 text-xs sm:text-sm">
+                                <thead class="bg-slate-100">
+                                    <tr>
+                                        <th class="border border-slate-900 p-2 text-left w-1/4">Developments / Topics</th>
+                                        <th class="border border-slate-900 p-2 text-left w-1/2">Information Points</th>
+                                        <th class="border border-slate-900 p-2 text-left w-1/4">Hints</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="plan-presentation-tbody">${rows}</tbody>
+                            </table>
+                        </div>
+
+                        ${buildDiagramSectionHTML(topic)}
+
+                        <div class="mb-4">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wide bg-slate-900 text-white px-3 py-1.5">III. APPLICATION:</h3>
+                            <div class="border border-t-0 border-slate-900 p-3.5 space-y-2.5 text-xs sm:text-sm">
+                                <div contenteditable="true" class="text-slate-800 leading-relaxed">${contentData.lessonApplication || ''}</div>
+                                <div class="pt-2 border-t border-slate-300">
+                                    <span class="font-bold">Summary: </span>
+                                    <span contenteditable="true">${contentData.lessonSummary || ''}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wide bg-slate-900 text-white px-3 py-1.5">IV. TEST:</h3>
+                            <div class="border border-t-0 border-slate-900 p-3.5 space-y-2 text-xs sm:text-sm">
+                                <div><strong>Assignment: </strong><span contenteditable="true">${contentData.lessonAssignment || ''}</span></div>
+                                <div><strong>Reference: </strong><span contenteditable="true">${contentData.lessonReference || ''}</span></div>
+                                <div><strong>Next Lesson: </strong><span contenteditable="true">${contentData.nextLesson || ''}</span></div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-end pt-8 text-xs sm:text-sm font-bold text-slate-900">
+                            <div>
+                                <p contenteditable="true">${state.settings.instructorName}</p>
+                                <p class="text-xs font-extrabold uppercase tracking-wider">JTO / VI / TO</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="border-t border-slate-900 w-48 pt-1 text-center text-xs">Group Instructor / Principal</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const rows = (contentData.demoSteps || []).map(r => `
+                    <tr>
+                        <td contenteditable="true" class="border border-slate-900 p-2.5 font-semibold align-top">${r.procedure}</td>
+                        <td contenteditable="true" class="border border-slate-900 p-2.5 align-top">${r.infoSafety}</td>
+                        <td class="border border-slate-900 p-2.5 text-slate-700 italic align-top relative group">
+                            <div contenteditable="true" class="pr-6">${r.hint}</div>
+                            <button type="button" onclick="this.closest('tr').remove()" title="Remove Row" class="no-print opacity-0 group-hover:opacity-100 absolute top-1.5 right-1.5 text-rose-500 hover:text-rose-700 text-xs p-1">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                wrapper.innerHTML = `
+                    <div class="border-2 border-slate-900 p-5 sm:p-7 font-sans text-slate-900">
+                        <div class="text-center border-b-2 border-slate-900 pb-2.5 mb-3">
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-600">${state.settings.itiName}</p>
+                            <h2 class="text-xl font-extrabold uppercase tracking-wider text-slate-900 mt-0.5 underline underline-offset-4">DEMONSTRATION PLAN</h2>
+                        </div>
+                        <table class="w-full border-collapse border border-slate-900 text-xs sm:text-sm mb-4">
+                            <tr>
+                                <td class="border border-slate-900 p-2 w-1/2"><strong>Trade:</strong> <span contenteditable="true" class="font-semibold">${trade}</span></td>
+                                <td class="border border-slate-900 p-2 w-1/2"><strong>Date:</strong> <span contenteditable="true" class="font-semibold">${today}</span></td>
+                            </tr>
+                            <tr>
+                                <td class="border border-slate-900 p-2"><strong>Module / Unit:</strong> <span contenteditable="true" class="font-semibold">${unit}</span></td>
+                                <td class="border border-slate-900 p-2"><strong>Time:</strong> <span contenteditable="true" class="font-semibold">${duration}</span></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="border border-slate-900 p-2"><strong>Demo No:</strong> <span contenteditable="true" class="font-mono font-semibold">${planNo}</span></td>
+                            </tr>
+                        </table>
+
+                        <div class="mb-4">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wide bg-slate-900 text-white px-3 py-1.5">I. PREPARATION:</h3>
+                            <div class="border border-t-0 border-slate-900 p-3.5 space-y-3 text-xs sm:text-sm">
+                                <div class="pb-2 border-b border-slate-300">
+                                    <span class="font-extrabold uppercase">SKILL: </span>
+                                    <span contenteditable="true" class="font-bold text-base text-amber-950">${topic}</span>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-slate-900">(1) Objectives: <span class="font-normal italic text-slate-700">(After demonstrating of the skill the trainees will be able to)</span></p>
+                                    <ul contenteditable="true" class="list-disc pl-6 mt-1 space-y-1 text-slate-800">
+                                        ${(contentData.demoObjectives || []).map(obj => `<li>${obj}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                <div>
+                                    <span class="font-bold text-slate-900">(2) Tools & Other requirements: </span>
+                                    <span contenteditable="true" class="text-slate-800">${contentData.toolsAndMaterials || ''}</span>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-slate-900">(3) Introduction:</p>
+                                    <div class="pl-4 mt-1 space-y-1.5">
+                                        <p><strong>(a) Review:</strong> <span contenteditable="true">${contentData.demoReview || ''}</span></p>
+                                        <p><strong>(b) Motivation:</strong> <span contenteditable="true">${contentData.demoMotivation || ''}</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wide bg-slate-900 text-white px-3 py-1.5">II. PRESENTATION:</h3>
+                            <table class="w-full border-collapse border border-slate-900 text-xs sm:text-sm">
+                                <thead class="bg-slate-100">
+                                    <tr>
+                                        <th class="border border-slate-900 p-2 text-left w-1/4">Procedure</th>
+                                        <th class="border border-slate-900 p-2 text-left w-1/2">Information Points / Safety Precautions</th>
+                                        <th class="border border-slate-900 p-2 text-left w-1/4">Hints</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="plan-presentation-tbody">${rows}</tbody>
+                            </table>
+                        </div>
+
+                        ${buildDiagramSectionHTML(topic)}
+
+                        <div class="mb-4">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wide bg-slate-900 text-white px-3 py-1.5">III. APPLICATION:</h3>
+                            <div class="border border-t-0 border-slate-900 p-3.5 space-y-2.5 text-xs sm:text-sm">
+                                <div contenteditable="true" class="text-slate-800 leading-relaxed">${contentData.demoApplication || ''}</div>
+                                <div class="pt-2 border-t border-slate-300">
+                                    <span class="font-bold">Summary: </span>
+                                    <span contenteditable="true">${contentData.demoSummary || ''}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wide bg-slate-900 text-white px-3 py-1.5">IV. TEST:</h3>
+                            <div class="border border-t-0 border-slate-900 p-3.5 space-y-2 text-xs sm:text-sm">
+                                <div><strong>Assignment: </strong><span contenteditable="true">${contentData.demoAssignment || ''}</span></div>
+                                <div><strong>Reference: </strong><span contenteditable="true">${contentData.demoReference || ''}</span></div>
+                                <div><strong>Next Skill: </strong><span contenteditable="true">${contentData.nextSkill || ''}</span></div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-end pt-8 text-xs sm:text-sm font-bold text-slate-900">
+                            <div>
+                                <p contenteditable="true">${state.settings.instructorName}</p>
+                                <p class="text-xs font-extrabold uppercase tracking-wider">JTO / VI / TO</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="border-t border-slate-900 w-48 pt-1 text-center text-xs">Group Instructor / Principal</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        async function generateInstructionalPlan(useAI = true) {
+            const trade = document.getElementById('plan-trade').value;
+            const planNo = document.getElementById('plan-no').value.trim() || (state.planType === 'lesson' ? 'LP-01' : 'DP-01');
+            const unit = document.getElementById('plan-unit').value.trim() || "Module 1";
+            const duration = document.getElementById('plan-duration').value.trim() || "45 Mins";
+            const topic = document.getElementById('plan-topic').value.trim() || "Vocational Skill Topic";
+            const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+            const presets = SYLLABUS_PRESETS[trade] || [];
+            const matched = presets.find(p => p.topic.toLowerCase() === topic.toLowerCase());
+
+            if (!useAI && matched) {
+                renderPlanDocument(trade, planNo, unit, duration, topic, today, matched);
+                return;
+            }
+
+            const wrapper = document.getElementById('plan-document-wrapper');
+            wrapper.innerHTML = `
+                <div class="py-16 text-center space-y-3">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center">
+                        <i class="fa-solid fa-wand-magic-sparkles text-sky-600 text-xl animate-pulse"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900">Gemini AI is writing your ${state.planType === 'lesson' ? 'Lesson Plan' : 'Demonstration Plan'}...</h3>
+                    <p class="text-xs text-slate-500">Generating objectives, 3-column presentation table, safety precautions, questions, and assignment for <strong>"${topic}"</strong></p>
+                </div>
+            `;
+
+            try {
+                const aiData = await generatePlanWithGemini(trade, unit, topic, state.planType);
+                renderPlanDocument(trade, planNo, unit, duration, topic, today, aiData);
+                showToast(`AI generated complete ${state.planType === 'lesson' ? 'Lesson Plan' : 'Demo Plan'}!`);
+            } catch (err) {
+                const fallback = matched ? matched : buildSmartFallbackContent(trade, unit, topic);
+                renderPlanDocument(trade, planNo, unit, duration, topic, today, fallback);
+                showToast("Used built-in template (AI offline).", "error");
+            }
+        }
+        function applyTopicPreset() {
+            const trade = document.getElementById('plan-trade').value;
+            const idx = document.getElementById('plan-preset').value;
+            if (idx === 'custom') {
+                document.getElementById('plan-no').value = state.planType === 'lesson' ? 'LP-01' : 'DP-01';
+                document.getElementById('plan-duration').value = state.planType === 'lesson' ? '45 Mins (1 Period)' : '2 Hours (Practical)';
+                generateInstructionalPlan(false);
+                return;
+            }
+            const preset = SYLLABUS_PRESETS[trade]?.[idx];
+            if (preset) {
+                document.getElementById('plan-unit').value = preset.unit;
+                document.getElementById('plan-topic').value = preset.topic;
+                document.getElementById('plan-no').value = state.planType === 'lesson' ? preset.lessonNo : preset.demoNo;
+                document.getElementById('plan-duration').value = state.planType === 'lesson' ? preset.lessonTime : preset.demoTime;
+                generateInstructionalPlan(false);
+            }
+        }
+
+        function exportPlanToWord() {
+            const wrapper = document.getElementById('plan-document-wrapper');
+            if (!wrapper) return;
+            const topicTitle = (state.currentGeneratedPlan?.topic || 'ITI_Plan').replace(/[^a-zA-Z0-9]/g, '_');
+            const planLabel = state.planType === 'lesson' ? 'Lesson_Plan' : 'Demonstration_Plan';
+            const filename = `NCVT_${planLabel}_${topicTitle}.doc`;
+
+            const wordHtml = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset="utf-8"><title>${planLabel}</title>
+                <style>
+                    body { font-family: 'Calibri', 'Arial', sans-serif; font-size: 11pt; color: #111827; line-height: 1.4; }
+                    table { width: 100%; border-collapse: collapse; margin-bottom: 12pt; }
+                    th, td { border: 1px solid #1e293b; padding: 6pt 8pt; vertical-align: top; text-align: left; }
+                    th { background-color: #f1f5f9; font-weight: bold; }
+                    h2 { font-size: 15pt; text-transform: uppercase; margin: 4pt 0; text-align: center; }
+                </style></head>
+                <body>${wrapper.innerHTML}</body></html>
+            `;
+            const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast(`Downloaded ${filename}!`);
+        }
+
+        function saveCurrentPlanToArchive() {
+            const wrapper = document.getElementById('plan-document-wrapper');
+            if (!wrapper || !state.currentGeneratedPlan) return;
+            state.savedPlans.unshift({
+                ...state.currentGeneratedPlan,
+                id: 'plan_' + Date.now(),
+                htmlContent: wrapper.innerHTML
+            });
+            persistState();
+            showToast(`Saved "${state.currentGeneratedPlan.topic}" to Archive!`);
+        }
+
+        function renderSavedPlansGrid() {
+            const grid = document.getElementById('saved-plans-grid');
+            if (state.savedPlans.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white p-12 rounded-2xl border border-slate-200 text-center">
+                    <h4 class="text-base font-bold text-slate-800">No Saved Plans Yet</h4>
+                    <p class="text-xs text-slate-500 mt-1">Generate a Lesson or Demonstration Plan and click "Save to Archive".</p>
+                </div>`;
+                return;
+            }
+            grid.innerHTML = state.savedPlans.map(p => {
+                const badge = p.type === 'lesson'
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">Lesson Plan</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Demo Plan</span>`;
+                return `
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">${badge}<span class="text-[11px] font-mono text-slate-400">${p.date}</span></div>
+                            <h4 class="font-bold text-slate-900 text-sm line-clamp-2">${p.topic}</h4>
+                            <p class="text-xs text-slate-500 mt-1">${p.trade} • ${p.unit}</p>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-4 mt-4 border-t border-slate-100">
+                            <button onclick="loadSavedPlan('${p.id}')" class="flex-1 py-2 px-3 bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs rounded-xl">Open & Edit</button>
+                            <button onclick="deleteSavedPlan('${p.id}')" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadSavedPlan(id) {
+            const plan = state.savedPlans.find(p => p.id === id);
+            if (!plan) return;
+            state.planType = plan.type;
+            state.currentGeneratedPlan = plan;
+            switchTab('planner');
+            document.getElementById('plan-trade').value = plan.trade;
+            document.getElementById('plan-unit').value = plan.unit;
+            document.getElementById('plan-topic').value = plan.topic;
+            document.getElementById('plan-duration').value = plan.duration;
+            document.getElementById('plan-document-wrapper').innerHTML = plan.htmlContent;
+            showToast(`Loaded "${plan.topic}"`);
+        }
+
+        function deleteSavedPlan(id) {
+            state.savedPlans = state.savedPlans.filter(p => p.id !== id);
+            persistState();
+            renderSavedPlansGrid();
+            showToast("Deleted plan from archive", "error");
+        }
+
+        function printDocument(elementId) {
+            const source = document.getElementById(elementId);
+            const printArea = document.getElementById('print-area');
+            if (!source || !printArea) return;
+            printArea.innerHTML = source.innerHTML;
+            printArea.classList.remove('hidden');
+            window.print();
+            setTimeout(() => {
+                printArea.classList.add('hidden');
+            }, 500);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            updateProfileUI();
+            populateTradeSelects();
+            populateTopicPresets();
+        });
+    </script>
+</body>
+</html>
